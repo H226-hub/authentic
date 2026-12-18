@@ -1,6 +1,4 @@
 
-
-
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
@@ -34,6 +32,8 @@ const products = [
   },
 ];
 
+type Product = (typeof products)[number];
+
 type CartItem = {
   id: string;
   name: string;
@@ -54,19 +54,7 @@ function ProductContent() {
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
 
-  if (!product) {
-    return (
-      <main className="min-h-screen bg-[#F4F0E9] flex flex-col items-center justify-center">
-        <h1 className="text-4xl font-black">PRODUCT NOT FOUND</h1>
-
-        <Link href="/shop" className="mt-6 underline">
-          Return to shop
-        </Link>
-      </main>
-    );
-  }
-
-  function addToBag() {
+  function addToBag(selectedProduct: Product) {
     try {
       const storedCart = localStorage.getItem("authentic-cart");
 
@@ -79,19 +67,21 @@ function ProductContent() {
       }
 
       const existingIndex = saved.findIndex(
-        (item) => item.id === product.id && item.size === size
+        (item) =>
+          item.id === selectedProduct.id &&
+          item.size === size
       );
 
       if (existingIndex >= 0) {
         saved[existingIndex].quantity += quantity;
       } else {
         saved.push({
-          id: product.id,
-          name: product.name,
-          price: product.price,
+          id: selectedProduct.id,
+          name: selectedProduct.name,
+          price: selectedProduct.price,
           size,
           quantity,
-          image: product.image,
+          image: selectedProduct.image,
         });
       }
 
@@ -108,9 +98,22 @@ function ProductContent() {
 
     } catch (error) {
       console.error("Add to bag error:", error);
-
       setMessage("Could not add this product. Please try again.");
     }
+  }
+
+  if (!product) {
+    return (
+      <main className="min-h-screen bg-[#F4F0E9] flex flex-col items-center justify-center text-[#321C12]">
+        <h1 className="text-4xl font-black">
+          PRODUCT NOT FOUND
+        </h1>
+
+        <Link href="/shop" className="mt-6 underline">
+          Return to shop
+        </Link>
+      </main>
+    );
   }
 
   return (
@@ -209,7 +212,7 @@ function ProductContent() {
 
             <button
               type="button"
-              onClick={addToBag}
+              onClick={() => addToBag(product)}
               className="mt-10 w-full bg-[#321C12] text-white py-5 rounded-full text-xs font-bold tracking-[3px] hover:bg-[#956D51] transition"
             >
               ADD TO BAG — ₦{(product.price * quantity).toLocaleString()}
